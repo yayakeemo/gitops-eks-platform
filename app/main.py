@@ -34,3 +34,5 @@ def version():
 if __name__ == "__main__":
     # Local development only. In the container we run gunicorn instead.
     app.run(host="127.0.0.1", port=int(os.getenv("PORT", "8080")))
+
+#Test image auto update
