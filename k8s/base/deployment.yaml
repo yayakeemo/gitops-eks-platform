@@ -5,7 +5,7 @@ metadata:
   labels:
     app: gitops-app
 spec:
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app: gitops-app
@@ -16,8 +16,8 @@ spec:
     spec:
       containers:
         - name: gitops-app
-          image: gitops-demo:dev
-          imagePullPolicy: Never
+          image: ghcr.io/yayakeemo/gitops-eks-platform:latest
+          imagePullPolicy: IfNotPresent
 
           ports:
             - containerPort: 8080
