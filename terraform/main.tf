@@ -25,9 +25,21 @@ resource "aws_subnet" "main" {
   vpc_id = aws_vpc.main.id
   cidr_block = "10.0.1.0/24"
   availability_zone = "us-east-2a"
-  
+  map_public_ip_on_launch = true
+
   tags = {
     Name = "gitops-subnet"
+  }
+}
+
+resource "aws_subnet" "secondary" {
+  vpc_id = aws_vpc.main.id
+  cidr_block = "10.0.2.0/24"
+  availability_zone = "us-east-2b"
+  map_public_ip_on_launch = true
+
+  tags = {
+    Name = "gitops-subnet-secondary"
   }
 }
 
@@ -206,7 +218,7 @@ resource "aws_eks_cluster" "gitops" {
   version = "1.31"
 
   vpc_config {
-    subnet_ids = [aws_subnet.main.id]
+    subnet_ids = [aws_subnet.main.id, aws_subnet.secondary.id]
     security_group_ids = [aws_security_group.eks_cluster.id]
   }
 
