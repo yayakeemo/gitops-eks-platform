@@ -2,32 +2,44 @@
 
 A production-style Kubernetes platform on AWS, built step by step: containers, CI/CD, Terraform, EKS and GitOps with ArgoCD.
 
-> **Status:** Phase 1 of 6 (Docker). See the [roadmap](docs/roadmap.md) for where this is going.
+> **Status:** Phase 5 of 6 (GitOps) complete. See the [roadmap](docs/roadmap.md) for details.
 
 ## Why this exists
 
 I'm a cloud architect with a background in OCI and Azure. I'm building this to get hands-on with the AWS and Kubernetes stack I design around, and to document the decisions along the way. The demo app is deliberately trivial. The platform around it is the point.
 
-## Target architecture
+## Architecture (Phase 5 complete)
 
-_To be added in phase 5 (EKS + ArgoCD). Planned components:_
+**CI/CD + GitOps Pipeline:**
+- **Source Control:** GitHub (commits trigger the pipeline)
+- **CI:** GitHub Actions (test, build, scan, push to ghcr.io)
+  - Automatically updates deployment manifests with new image tags
+  - Commits changes back to repo with [skip ci] flag
+- **Infrastructure as Code:** Terraform (VPC, EKS, ECR, IAM, S3 state backend)
+- **CD:** ArgoCD with app-of-apps pattern (dev and prod environments from Git)
+  - Watches GitHub repo for manifest changes
+  - Automatically syncs changes to EKS cluster
+  - Git commit = automatic deployment (zero manual kubectl apply)
 
-- AWS: VPC, EKS, ECR, IAM (Pod Identity), Secrets Manager
-- Infrastructure as code: Terraform with remote state
-- CI: GitHub Actions (test, build, scan, push)
-- CD: ArgoCD with app-of-apps, separate dev and prod environments
-- Platform extras: external-secrets, Prometheus and Grafana, Karpenter, Kyverno
+**Components built:**
+- AWS: VPC (2 subnets in different AZs), EKS cluster, ECR, IAM roles
+- Kubernetes: Deployments, Services, Ingress (with 2 replicas per env)
+- Kustomize: Base manifests + overlays for dev/prod environments
+- Automation: GitHub Actions CI + ArgoCD CD (fully automated pipeline)
+
+**Phase 6 (remaining):**
+- external-secrets, Prometheus/Grafana, Karpenter, Kyverno, ADRs, cost notes
 
 ## Progress
 
 | Phase | Topic | Status |
 |---|---|---|
-| 1 | Docker: multi-stage build, non-root user, image scanning | In progress |
-| 2 | CI/CD with GitHub Actions | Not started |
-| 3 | AWS + Terraform | Not started |
-| 4 | Kubernetes basics on kind | Not started |
-| 5 | EKS + ArgoCD | Not started |
-| 6 | Production hardening, ADRs, cost notes | Not started |
+| 1 | Docker: multi-stage build, non-root user, image scanning | ✅ Complete |
+| 2 | CI/CD with GitHub Actions (test, build, scan, push) | ✅ Complete |
+| 3 | AWS + Terraform (VPC, EKS, ECR, IAM, S3 backend) | ✅ Complete |
+| 4 | Kubernetes basics on kind (Deployments, Services, Ingress) | ✅ Complete |
+| 5 | EKS + ArgoCD (GitOps with app-of-apps, dev/prod environments) | ✅ Complete |
+| 6 | Production hardening (external-secrets, monitoring, policies, ADRs) | Not started |
 
 ## Repo layout
 

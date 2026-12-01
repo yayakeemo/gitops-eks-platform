@@ -15,6 +15,49 @@ One entry per working session. Write down what you tried, what broke, and how yo
 
 ## Entries
 
+### 2026-11-26 to 2026-12-01: Phase 5 - GitOps with ArgoCD
+- Goal: Set up complete GitOps pipeline with ArgoCD on kind, then deploy to real EKS on AWS
+- What I did:
+  - Installed ArgoCD on kind cluster and connected GitHub repository
+  - Created ArgoCD Application pointing to k8s/overlays/dev
+  - Tested GitOps workflow: Git commit → automatic deployment (zero manual kubectl apply)
+  - Restructured k8s/ into app-of-apps pattern with Kustomize:
+    - k8s/base/ for shared manifests (deployment, service, ingress)
+    - k8s/overlays/dev/ with namePrefix: dev- and 2 replicas
+    - k8s/overlays/prod/ with namePrefix: prod- and 5 replicas
+  - Modified GitHub Actions workflow to automatically update image tags in manifests
+    - Added step: update deployment image tag with commit SHA
+    - Added step: commit and push change back to GitHub with [skip ci] flag
+  - Tested full end-to-end automation: code push → build → update manifest → ArgoCD deploy
+  - Created EKS cluster on AWS via Terraform (resolved multi-AZ and public IP requirements)
+  - Deployed app to real EKS cluster via ArgoCD (2 pods running on t3.medium nodes)
+  - Destroyed all AWS resources to minimize costs
+- What broke / surprised me:
+  - EKS cluster creation failed: AWS requires subnets in at least 2 different availability zones
+  - Node group creation failed: subnets need `map_public_ip_on_launch` enabled
+  - Local image references (`gitops-demo:dev`) didn't work on EKS (need to use ghcr.io or push to registry)
+  - ArgoCD OutOfSync behavior when Git changes but cluster hasn't caught up yet
+  - Git rebase conflicts when both local and GitHub Actions made commits
+- How I fixed it:
+  - Added secondary subnet in us-east-2b availability zone
+  - Enabled `map_public_ip_on_launch = true` on both subnets
+  - Updated deployment to use `ghcr.io/yayakeemo/gitops-eks-platform:latest` with `imagePullPolicy: IfNotPresent`
+  - Used `git pull --rebase` to integrate divergent commits
+  - Understood ArgoCD's sync cycle: watches Git for changes and applies them automatically
+- What I'd do differently:
+  - Plan multi-AZ infrastructure from the start (AWS best practice for HA)
+  - Understand image pull policies earlier: Never (local only), IfNotPresent (pull if not local), Always (always pull)
+  - Test AWS best practices in Terraform code before applying (high availability, networking, IAM)
+  - Create separate branches for experimenting vs main branch for stability
+- Key learnings:
+  - **GitOps principle**: Git is the single source of truth; ArgoCD ensures cluster state matches Git always
+  - **Kustomize & DRY**: Structure base + overlays to avoid duplicating manifests across environments
+  - **App-of-apps pattern**: Manage multiple environments (dev/prod) from single Git repo with different customizations
+  - **Automated CI/CD + GitOps**: Complete pipeline: code push → GitHub Actions build → manifest update → ArgoCD deploy
+  - **Terraform for infrastructure**: Reproducible, version-controlled cloud deployments
+  - **EKS on AWS**: Multi-AZ for HA, IAM roles, security groups, subnet configuration matter
+  - **Cost management**: Understanding which resources cost money and destroying them promptly
+
 ### 2026-11-23: Phase 4 - Kubernetes on kind
 - Goal: Deploy Flask app to local Kubernetes cluster with deployments, services, ingress, health checks
 - What I did:

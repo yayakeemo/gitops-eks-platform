@@ -8,7 +8,7 @@ About one hour a day, roughly 20 weeks. Each phase ends with something that work
 | 2. CI/CD | 3-4 | GitHub Actions: test, build, scan, push to a registry | ✅ Complete |
 | 3. AWS + Terraform | 5-8 | VPC, IAM, ECR with remote state, all in Terraform | ✅ Complete |
 | 4. Kubernetes basics | 9-12 | App running on kind with deployment, service, ingress, probes, limits, secrets | ✅ Complete |
-| 5. EKS + ArgoCD | 13-16 | EKS via Terraform, ArgoCD app-of-apps, dev and prod environments from Git | A Git commit changes what runs in the cluster, with no manual `kubectl apply` |
+| 5. EKS + ArgoCD | 13-16 | EKS via Terraform, ArgoCD app-of-apps, dev and prod environments from Git | ✅ Complete |
 | 6. Production hardening | 17-20 | external-secrets, Prometheus/Grafana, Karpenter, Kyverno, ADRs, diagram, cost notes, write-up | README architecture diagram, ADRs and a blog post published |
 
 If time runs short, cut scope from phase 6, not the earlier phases.
@@ -32,3 +32,17 @@ If time runs short, cut scope from phase 6, not the earlier phases.
 - [x] Workflow tags image with `latest` and commit SHA
 - [x] Workflow pushes both tags to registry
 - [x] Verify image appears in ghcr.io packages
+
+## Phase 5 checklist
+
+- [x] Install ArgoCD on kind cluster
+- [x] Connect GitHub repository to ArgoCD
+- [x] Create ArgoCD Application for dev environment
+- [x] Test GitOps workflow: Git commit → automatic deployment
+- [x] Restructure k8s/ into app-of-apps with Kustomize (base + overlays/dev/prod)
+- [x] Modify GitHub Actions to automatically update image tags in manifests
+- [x] Test full end-to-end automation: code push → GitHub Actions → manifest update → ArgoCD deploy
+- [x] Create EKS cluster on AWS via Terraform
+- [x] Deploy app to EKS via ArgoCD (confirmed pods running on 2 nodes)
+- [x] Destroy AWS resources to minimize costs
+- [x] Document Phase 5 in learning-log.md
