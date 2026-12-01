@@ -16,8 +16,8 @@ spec:
     spec:
       containers:
         - name: gitops-app
-          image: gitops-demo:e9a3ac4
-          imagePullPolicy: Never
+          image: ghcr.io/yayakeemo/gitops-eks-platform:latest
+          imagePullPolicy: IfNotPresent
 
           ports:
             - containerPort: 8080
